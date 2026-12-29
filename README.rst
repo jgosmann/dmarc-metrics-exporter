@@ -256,15 +256,13 @@ Example docker-compose file:
 
 .. code-block:: yml
 
-    version: "3"
-
     services:
 
       dmarc-metrics-exporter:
         # source: https://github.com/jamborjan/dmarc-metrics-exporter/pkgs/container/dmarc-metrics-exporter
         container_name: dmarc-metrics-exporter
         hostname: dmarc-metrics-exporter
-        image: jgosmann/dmarc-metrics-exporter:1.3.0
+        image: jgosmann/dmarc-metrics-exporter:1.3.2
         restart: unless-stopped
         user: 1000:1000 #PUID=1000:PGID=1000
         expose:
