@@ -70,7 +70,7 @@ async def test_fetch(greenmail):
             item[2]
             for item in fetched_email[2]
             if item[:2] == (b"BODY", (b"HEADER.FIELDS", (b"SUBJECT",)))
-        ] == [b"Subject: Minimal email\r\n"]
+        ] == [b"Subject: Minimal email\r\n\r\n"]
 
 
 @pytest.mark.asyncio
