@@ -97,6 +97,25 @@ async def test_processes_duplicate_report_only_once():
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "networks, expected",
+    [(["192.0.2.0/24"], 0), (["192.0.2.0/24", "dead:beef::/32"], 1), ([], 0)],
+)
+async def test_filters_source_ips_before_aggregation(networks, expected):
+    mocks = AppMocks()
+    app = App(source_ip_networks=networks, **mocks.dependencies.as_flat_dict())
+    await app.process_email(create_email_with_attachment(create_zip_report()))
+
+    assert sum(m.total_count for m in mocks.metrics.values()) == expected
+    assert not mocks.metrics.invalid_reports
+
+
+def test_rejects_invalid_network_at_startup():
+    with pytest.raises(ValueError):
+        App(source_ip_networks=["192.0.2.0/33"], **AppDependencies().as_flat_dict())
+
+
+@pytest.mark.asyncio
 async def test_counts_failed_extractions():
     mocks = AppMocks()
     app = App(autosave_interval_seconds=0.5, **mocks.dependencies.as_flat_dict())

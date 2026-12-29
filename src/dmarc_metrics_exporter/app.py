@@ -4,6 +4,7 @@ import json
 from asyncio import CancelledError
 from collections.abc import Callable, Sequence
 from email.message import EmailMessage
+from ipaddress import ip_network
 from pathlib import Path
 from typing import Any
 
@@ -67,6 +68,7 @@ def main(argv: Sequence[str]):
             "deduplication_max_seconds", 7 * 24 * 60 * 60
         ),
         seen_reports_db=storage_path / "seen-reports.db",
+        source_ip_networks=configuration.get("source_ip_networks"),
     )
 
     asyncio.run(app.run())
@@ -87,7 +89,13 @@ class App:
         autosave_interval_seconds: float = 60,
         deduplication_max_seconds: float = 7 * 24 * 60 * 60,
         seen_reports_db: Path | None = None,
+        source_ip_networks: list[str] | None = None,
     ):
+        self.source_ip_networks = (
+            [ip_network(network) for network in source_ip_networks]
+            if source_ip_networks is not None
+            else None
+        )
         self.prometheus_addr = prometheus_addr
         self.exporter = exporter_cls(DmarcMetricsCollection())
         self.imap_queue = imap_queue
@@ -136,7 +144,7 @@ class App:
                     self._seen_reports.add((org_name, report_id))
 
                 log.info("Processing report")
-                for event in convert_to_events(report):
+                for event in convert_to_events(report, self.source_ip_networks):
                     with self.exporter.get_metrics() as metrics:
                         metrics.update(event)
         except ReportExtractionError as err:
