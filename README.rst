@@ -358,5 +358,5 @@ Run tests
 
 .. code-block:: bash
 
-    docker-compose up -d
+    docker compose up --wait
     uv run pytest
