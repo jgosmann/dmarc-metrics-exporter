@@ -1,19 +1,19 @@
 import pickle
 import time
 from collections import deque
-from collections.abc import Container
+from collections.abc import Callable, Container
 from pathlib import Path
-from typing import Callable, Deque, Generic, Set, Tuple, TypeVar, Union
+from typing import Generic, TypeVar
 
 T = TypeVar("T")
 
 
-class ExpiringSet(Generic[T], Container):
+class ExpiringSet(Container, Generic[T]):
     __PICKLE_PROTOCOL = 4
     __VERSION = 0
 
-    _items: Set[T]
-    _expiry_queue: Deque[Tuple[float, T]]
+    _items: set[T]
+    _expiry_queue: deque[tuple[float, T]]
 
     def __init__(self, ttl: float, time_fn: Callable[[], float] = time.time):
         self.ttl = ttl
@@ -38,7 +38,7 @@ class ExpiringSet(Generic[T], Container):
             _, item = self._expiry_queue.popleft()
             self._items.remove(item)
 
-    def persist(self, path: Union[Path, str]):
+    def persist(self, path: Path | str):
         self._expire()
         with open(path, "wb") as f:
             pickle.dump(
@@ -50,7 +50,7 @@ class ExpiringSet(Generic[T], Container):
     @classmethod
     def load(
         cls,
-        path: Union[Path, str],
+        path: Path | str,
         ttl: float,
         time_fn: Callable[[], float] = time.time,
     ) -> "ExpiringSet[T]":

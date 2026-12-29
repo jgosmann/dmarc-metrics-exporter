@@ -2,9 +2,10 @@ import argparse
 import asyncio
 import json
 from asyncio import CancelledError
+from collections.abc import Callable, Sequence
 from email.message import EmailMessage
 from pathlib import Path
-from typing import Any, Callable, Optional, Sequence, Tuple
+from typing import Any
 
 import structlog
 
@@ -73,19 +74,19 @@ def main(argv: Sequence[str]):
 
 class App:
     # pylint: disable=too-many-instance-attributes
-    _seen_reports: ExpiringSet[Tuple[str, str]]
+    _seen_reports: ExpiringSet[tuple[str, str]]
 
     # pylint: disable=too-many-arguments
     def __init__(
         self,
         *,
-        prometheus_addr: Tuple[str, int],
+        prometheus_addr: tuple[str, int],
         imap_queue: ImapQueue,
         metrics_persister: MetricsPersister,
         exporter_cls: Callable[[DmarcMetricsCollection], Any] = PrometheusExporter,
         autosave_interval_seconds: float = 60,
         deduplication_max_seconds: float = 7 * 24 * 60 * 60,
-        seen_reports_db: Optional[Path] = None,
+        seen_reports_db: Path | None = None,
     ):
         self.prometheus_addr = prometheus_addr
         self.exporter = exporter_cls(DmarcMetricsCollection())

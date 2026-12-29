@@ -23,11 +23,12 @@ from dmarc_metrics_exporter.model.dmarc_0_1.dmarc_aggregate_report import (
 __all__ = [
     "AlignmentType",
     "AuthResultType",
+    "DateRangeType",
+    "DispositionType",
     "DkimauthResultType",
     "DkimresultType",
     "DmarcresultType",
-    "DateRangeType",
-    "DispositionType",
+    "Feedback",
     "IdentifierType",
     "PolicyEvaluatedType",
     "PolicyOverrideReason",
@@ -39,5 +40,4 @@ __all__ = [
     "SpfauthResultType",
     "SpfdomainScope",
     "SpfresultType",
-    "Feedback",
 ]

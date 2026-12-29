@@ -2,9 +2,10 @@ import asyncio
 import smtplib
 import ssl
 import time
+from collections.abc import Awaitable, Callable
 from dataclasses import astuple, dataclass
 from email.message import EmailMessage
-from typing import Any, Awaitable, Callable, Union
+from typing import Any
 
 import pytest
 import requests
@@ -39,7 +40,7 @@ class Greenmail:
         requests.post(f"{self.api_url}/mail/purge", timeout=5).raise_for_status()
 
     async def restart(self):
-        requests.post(f"{self.api_url}/service/reset", timeout=5)
+        requests.post(f"{self.api_url}/service/reset", timeout=5)  # noqa: ASYNC210
         await try_until_success(self.is_ready)
 
 
@@ -77,7 +78,7 @@ def fixture_greenmail() -> Greenmail:
 
 
 async def try_until_success(
-    function: Union[Callable[[], Awaitable], Callable[[], Any]],
+    function: Callable[[], Awaitable] | Callable[[], Any],
     timeout_seconds: int = 10,
     max_fn_duration_seconds: int = 1,
     poll_interval_seconds: float = 0.1,
@@ -95,7 +96,7 @@ async def try_until_success(
             raise TimeoutError(
                 f"Function execution duration exceeded {max_fn_duration_seconds} seconds."
             ) from err
-        except Exception as err:  # pylint: disable=broad-except
+        except Exception as err:  # noqa: BLE001
             last_err = err
             await asyncio.sleep(poll_interval_seconds)
     raise TimeoutError(

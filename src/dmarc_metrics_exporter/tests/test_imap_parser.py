@@ -79,8 +79,10 @@ RFC822_MESSAGE = RFC822_HEADER + RFC822_BODY
         # Test each allowed pair
         # (body is not actually reproduced in the parsed value)
         (
-            b'4 FETCH (BODY ("MESSAGE" "text/html" '
-            b'("a" "b(") "body-fld-id" "body-fld-desc" "8BIT" 123))',
+            (
+                b'4 FETCH (BODY ("MESSAGE" "text/html" '
+                b'("a" "b(") "body-fld-id" "body-fld-desc" "8BIT" 123))'
+            ),
             (
                 4,
                 b"FETCH",
@@ -106,8 +108,10 @@ RFC822_MESSAGE = RFC822_HEADER + RFC822_BODY
             (7, b"FETCH", ((b"BODY", (b"HEADER",), RFC822_HEADER),)),
         ),
         (
-            b'8 FETCH (BODYSTRUCTURE ("MESSAGE" "text/html" '
-            b'("a" "b(") "body-fld-id" "body-fld-desc" "8BIT" 123))',
+            (
+                b'8 FETCH (BODYSTRUCTURE ("MESSAGE" "text/html" '
+                b'("a" "b(") "body-fld-id" "body-fld-desc" "8BIT" 123))'
+            ),
             (
                 8,
                 b"FETCH",
@@ -115,11 +119,13 @@ RFC822_MESSAGE = RFC822_HEADER + RFC822_BODY
             ),
         ),
         (
-            b'9 FETCH (ENVELOPE ("date" "subject" '
-            b'(("from" NIL "from" "example.com")) '
-            b'(("sender" NIL "sender" "example.com")) NIL '
-            b'(("to" NIL "to" "example.com")) NIL NIL NIL "message-id"'
-            b"))",
+            (
+                b'9 FETCH (ENVELOPE ("date" "subject" '
+                b'(("from" NIL "from" "example.com")) '
+                b'(("sender" NIL "sender" "example.com")) NIL '
+                b'(("to" NIL "to" "example.com")) NIL NIL NIL "message-id"'
+                b"))"
+            ),
             (
                 9,
                 b"FETCH",
@@ -181,8 +187,10 @@ RFC822_MESSAGE = RFC822_HEADER + RFC822_BODY
             ),
         ),
         (
-            b"1 FETCH (FLAGS (\\Seen) BODY[HEADER.FIELDS (SUBJECT)] {24}\r\n"
-            b"Subject: Minimal email\r\n)",
+            (
+                b"1 FETCH (FLAGS (\\Seen) BODY[HEADER.FIELDS (SUBJECT)] {24}\r\n"
+                b"Subject: Minimal email\r\n)"
+            ),
             (
                 1,
                 b"FETCH",

@@ -55,12 +55,12 @@ async def test_prometheus_exporter():
     )
 
     exporter = PrometheusExporter(metrics)
-    async with exporter.start_server() as server:
-        async with aiohttp.ClientSession() as session:
-            async with session.get(
-                f"http://{server.host}:{server.port}/metrics"
-            ) as response:
-                served_metrics = text_string_to_metric_families(await response.text())
+    async with (
+        exporter.start_server() as server,
+        aiohttp.ClientSession() as session,
+        session.get(f"http://{server.host}:{server.port}/metrics") as response,
+    ):
+        served_metrics = text_string_to_metric_families(await response.text())
 
     samples = [
         sample for served_metric in served_metrics for sample in served_metric.samples
@@ -101,12 +101,12 @@ async def test_prometheus_exporter():
 @pytest.mark.asyncio
 async def test_build_info():
     exporter = PrometheusExporter(DmarcMetricsCollection())
-    async with exporter.start_server() as server:
-        async with aiohttp.ClientSession() as session:
-            async with session.get(
-                f"http://{server.host}:{server.port}/metrics"
-            ) as response:
-                served_metrics = text_string_to_metric_families(await response.text())
+    async with (
+        exporter.start_server() as server,
+        aiohttp.ClientSession() as session,
+        session.get(f"http://{server.host}:{server.port}/metrics") as response,
+    ):
+        served_metrics = text_string_to_metric_families(await response.text())
 
     samples = [
         sample for served_metric in served_metrics for sample in served_metric.samples

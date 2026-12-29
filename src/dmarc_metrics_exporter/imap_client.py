@@ -13,9 +13,10 @@ from asyncio import (
     open_connection,
     wait_for,
 )
+from collections.abc import Callable, Coroutine
 from dataclasses import dataclass
 from enum import Enum
-from typing import Callable, Coroutine, Dict, FrozenSet, Literal, Optional, Union
+from typing import Literal
 
 import structlog
 from bite import parse_incremental
@@ -36,7 +37,7 @@ class ConnectionConfig:
     verify_certificate: bool = True
     tls_maximum_version: ssl.TLSVersion = ssl.TLSVersion.MAXIMUM_SUPPORTED
 
-    def create_ssl_context(self) -> Union[Literal[False], ssl.SSLContext]:
+    def create_ssl_context(self) -> Literal[False] | ssl.SSLContext:
         if self.use_ssl:
             ssl_context = ssl.create_default_context()
             if not self.verify_certificate:
@@ -63,8 +64,8 @@ class ResponseType(Enum):
 
 
 class _ImapTag:
-    state: Optional[bytes]
-    text: Optional[bytes]
+    state: bytes | None
+    text: bytes | None
 
     def __init__(self, name: bytes):
         self.name = name
@@ -135,10 +136,10 @@ class _CommandsInUse:
 
 # pylint: disable=too-many-instance-attributes
 class ImapClient:
-    num_exists: Optional[int]
+    num_exists: int | None
     fetched_queue: Queue
-    _capabilities: FrozenSet[str]
-    _tag_completions: Dict[bytes, _ImapTag]
+    _capabilities: frozenset[str]
+    _tag_completions: dict[bytes, _ImapTag]
 
     def __init__(self, connection: ConnectionConfig, timeout_seconds: int = 10):
         self.connection = connection
@@ -207,7 +208,7 @@ class ImapClient:
                     tag_name, state, text = response[0:3]
                     self._tag_completions[tag_name].set_response(state, text)
             await self._log.adebug("End of response stream.")
-        except Exception:  # pylint: disable=broad-except
+        except Exception:  # noqa: BLE001
             await self._log.aexception("Error while processing server responses.")
             for tag_completion in self._tag_completions.values():
                 if not tag_completion.has_response():
@@ -301,7 +302,7 @@ class ImapClient:
     def has_capability(self, capability: str) -> bool:
         return capability.upper() in self._capabilities
 
-    async def select(self, mailbox: str = "INBOX") -> Optional[int]:
+    async def select(self, mailbox: str = "INBOX") -> int | None:
         async def select_writer(cmd_writer: _ImapCommandWriter):
             await cmd_writer.write_raw(b"SELECT ")
             await cmd_writer.write_string_literal(mailbox)

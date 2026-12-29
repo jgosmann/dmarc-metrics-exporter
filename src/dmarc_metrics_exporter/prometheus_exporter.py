@@ -1,6 +1,7 @@
 import threading
+from collections.abc import Generator, Iterable
 from contextlib import contextmanager
-from typing import Any, Generator, Iterable, Tuple
+from typing import Any
 
 import uvicorn
 from prometheus_client.core import REGISTRY, CounterMetricFamily, GaugeMetricFamily
@@ -56,7 +57,7 @@ class PrometheusExporter:
         with self._metrics_lock:
             yield self._metrics
 
-    def collect(self) -> Tuple[Any, ...]:
+    def collect(self) -> tuple[Any, ...]:
         build_info = GaugeMetricFamily(
             "dmarc_metrics_exporter_build_info",
             "A metric with a constant '1' value labeled by version of the dmarc-metrics-exporter.",
@@ -141,5 +142,5 @@ class PrometheusExporter:
         )
 
     @staticmethod
-    def _meta2labels(meta: object, labels: Iterable[str]) -> Tuple[str, ...]:
+    def _meta2labels(meta: object, labels: Iterable[str]) -> tuple[str, ...]:
         return tuple(getattr(meta, label) for label in labels)

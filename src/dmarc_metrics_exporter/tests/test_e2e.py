@@ -58,7 +58,7 @@ async def test_successful_processing_of_incoming_queue_message(
         "storage_path": str(tmp_path),
     }
     config_path = tmp_path / "dmarc-metrics-exporter.conf"
-    with open(config_path, "w", encoding="utf-8") as f:
+    with open(config_path, "w", encoding="utf-8") as f:  # noqa: ASYNC230
         json.dump(config, f)
 
     # When
@@ -106,9 +106,8 @@ async def test_successful_processing_of_incoming_queue_message(
 
 
 async def assert_exported_metrics(url, expected_meta, expected_metrics):
-    async with aiohttp.ClientSession() as session:
-        async with session.get(url) as response:
-            served_metrics = text_string_to_metric_families(await response.text())
+    async with aiohttp.ClientSession() as session, session.get(url) as response:
+        served_metrics = text_string_to_metric_families(await response.text())
 
     samples = [
         sample for served_metric in served_metrics for sample in served_metric.samples
