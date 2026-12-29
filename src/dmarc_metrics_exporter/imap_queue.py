@@ -2,10 +2,11 @@ import asyncio
 import contextlib
 import email.policy
 from asyncio.tasks import Task
+from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import astuple, dataclass
 from email.message import EmailMessage
 from email.parser import BytesParser
-from typing import Any, Awaitable, Callable, Iterable, Optional, Tuple, cast
+from typing import Any, cast
 from urllib.parse import ParseResult
 
 import structlog
@@ -22,12 +23,15 @@ class QueueFolders:
     error: str = "Invalid"
 
 
+QUEUE_FOLDERS_DEFAULT: QueueFolders = QueueFolders()
+
+
 class ImapQueue:
     def __init__(
         self,
         *,
         connection: ConnectionConfig,
-        folders: QueueFolders = QueueFolders(),
+        folders: QueueFolders = QUEUE_FOLDERS_DEFAULT,
         poll_interval_seconds: int = 60,
         timeout_seconds: int = 60,
     ):
@@ -36,8 +40,8 @@ class ImapQueue:
         self.poll_interval_seconds = poll_interval_seconds
         self.timeout_seconds = timeout_seconds
         self._client = ImapClient(connection, timeout_seconds)
-        self._stop: Optional[asyncio.Event] = None
-        self._poll_task: Optional[Task[Any]] = None
+        self._stop: asyncio.Event | None = None
+        self._poll_task: Task[Any] | None = None
 
     def consume(self, handler: Callable[[Any], Awaitable[None]]):
         self._stop = asyncio.Event()
@@ -50,9 +54,9 @@ class ImapQueue:
                 await log.adebug("Polling IMAP ...")
                 try:
                     await self._process_new_messages(handler)
-                except (  # pylint: disable=broad-except
+                except (
                     asyncio.TimeoutError,
-                    Exception,
+                    Exception,  # noqa: BLE001
                 ):
                     await log.aexception("Error during message processing.")
                 await log.adebug(
@@ -63,7 +67,7 @@ class ImapQueue:
                     await asyncio.wait_for(
                         self._stop.wait(), self.poll_interval_seconds
                     )
-        except Exception:  # pylint: disable=broad-except
+        except Exception:  # noqa: BLE001
             await log.aexception("Error in IMAP queue polling function.")
             return
 
@@ -98,7 +102,7 @@ class ImapQueue:
                                 log.adebug("Processing message.", uid=uid),
                                 handler(msg),
                             )
-                        except Exception:  # pylint: disable=broad-except
+                        except Exception:  # noqa: BLE001
                             await log.aexception(
                                 "Handler for message in IMAP queue failed."
                             )
@@ -111,11 +115,11 @@ class ImapQueue:
     @classmethod
     def _extract_uid_and_msg(
         cls, parsed_response: ParseResult
-    ) -> Tuple[Optional[int], Optional[EmailMessage]]:
+    ) -> tuple[int | None, EmailMessage | None]:
         uid, msg = None, None
         if parsed_response[1] == b"FETCH":
             mail_body = None
-            for key, value in cast(Iterable[Tuple[Any, Any]], parsed_response[2]):
+            for key, value in cast(Iterable[tuple[Any, Any]], parsed_response[2]):
                 if key == b"UID":
                     uid = cast(int, value)
                 elif key == b"RFC822":

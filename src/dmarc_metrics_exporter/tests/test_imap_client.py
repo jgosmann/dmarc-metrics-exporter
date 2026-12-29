@@ -11,7 +11,7 @@ from asyncio import (
     start_server,
     wait_for,
 )
-from typing import Callable, Coroutine, Dict, List, Optional
+from collections.abc import Callable, Coroutine
 
 import pytest
 import structlog
@@ -70,7 +70,7 @@ async def test_fetch(greenmail):
             item[2]
             for item in fetched_email[2]
             if item[:2] == (b"BODY", (b"HEADER.FIELDS", (b"SUBJECT",)))
-        ] == [b"Subject: Minimal email\r\n"]
+        ] == [b"Subject: Minimal email\r\n\r\n"]
 
 
 @pytest.mark.asyncio
@@ -85,7 +85,7 @@ async def test_fetch_non_ascii_chars(greenmail):
         fetched_email = await wait_for(client.fetched_queue.get(), 5)
         assert fetched_email[:2] == (1, b"FETCH")
         body = next(value for key, value in fetched_email[2] if key == b"RFC822")
-        assert body.endswith("üüüü".encode("utf-8"))
+        assert body.endswith("üüüü".encode())
 
 
 @pytest.mark.asyncio
@@ -129,7 +129,7 @@ async def test_uid_copy(greenmail):
             await client.fetch(b"1:1", b"(UID)")
             fetched_email = await wait_for(client.fetched_queue.get(), 5)
             assert fetched_email[:2] == (1, b"FETCH")
-            uid = [value for key, value in fetched_email[2] if key == b"UID"][0]
+            uid = next(value for key, value in fetched_email[2] if key == b"UID")
             await client.uid_copy(uid, "destination")
             assert await client.select("destination") == 1
         finally:
@@ -147,7 +147,7 @@ async def test_uid_move(greenmail):
             await client.fetch(b"1:1", b"(UID)")
             fetched_email = await wait_for(client.fetched_queue.get(), 5)
             assert fetched_email[:2] == (1, b"FETCH")
-            uid = [value for key, value in fetched_email[2] if key == b"UID"][0]
+            uid = next(value for key, value in fetched_email[2] if key == b"UID")
             await client.uid_move(uid, "destination")
             assert client.num_exists == 0
             assert await client.select("destination") == 1
@@ -166,7 +166,7 @@ async def test_uid_move_graceful(greenmail):
             await client.fetch(b"1:1", b"(UID)")
             fetched_email = await wait_for(client.fetched_queue.get(), 5)
             assert fetched_email[:2] == (1, b"FETCH")
-            uid = [value for key, value in fetched_email[2] if key == b"UID"][0]
+            uid = next(value for key, value in fetched_email[2] if key == b"UID")
             await client.uid_move_graceful(uid, "destination")
             assert client.num_exists == 0
             assert await client.select("destination") == 1
@@ -183,12 +183,12 @@ async def test_uid_store(greenmail):
         await client.fetch(b"1:1", b"(UID)")
         fetched_email = await wait_for(client.fetched_queue.get(), 5)
         assert fetched_email[:2] == (1, b"FETCH")
-        uid = [value for key, value in fetched_email[2] if key == b"UID"][0]
+        uid = next(value for key, value in fetched_email[2] if key == b"UID")
         await client.uid_store(uid, rb"+FLAGS (\Deleted)")
 
         fetched_email = await wait_for(client.fetched_queue.get(), 5)
         assert fetched_email[:2] == (1, b"FETCH")
-        assert [value for key, value in fetched_email[2] if key == b"FLAGS"][0] == (
+        assert next(value for key, value in fetched_email[2] if key == b"FLAGS") == (
             b"\\Deleted",
         )
 
@@ -201,7 +201,7 @@ async def test_uid_expunge(greenmail):
         await client.fetch(b"1:1", b"(UID)")
         fetched_email = await wait_for(client.fetched_queue.get(), 5)
         assert fetched_email[:2] == (1, b"FETCH")
-        uid = [value for key, value in fetched_email[2] if key == b"UID"][0]
+        uid = next(value for key, value in fetched_email[2] if key == b"UID")
         await client.uid_store(uid, rb"+FLAGS (\Deleted)")
         await client.expunge()
         assert client.num_exists == 0
@@ -219,27 +219,27 @@ async def test_executes_same_command_type_sequentially():
             continue_triggers_change.notify_all()
         await continue_event.wait()
 
-    async with MockImapServer(
-        host="localhost", port=4143, command_handlers={b"SELECT": select_handler}
-    ) as mock_server:
-        async with ImapClient(mock_server.connection_config) as client:
-            select_tasks = [
-                create_task(client.select("INBOX")),
-                create_task(client.select("foo")),
-            ]
-            async with continue_triggers_change:
-                await asyncio.wait_for(
-                    continue_triggers_change.wait_for(
-                        lambda: len(continue_triggers) >= 1
-                    ),
-                    timeout=5,
-                )
-            assert len(continue_triggers) == 1
-            continue_triggers[0].set()
-            # Lambda required because list access must be revaluated each time
-            # pylint: disable=unnecessary-lambda
-            await try_until_success(lambda: continue_triggers[1].set())
-            await asyncio.gather(*select_tasks)
+    async with (
+        MockImapServer(
+            host="localhost", port=4143, command_handlers={b"SELECT": select_handler}
+        ) as mock_server,
+        ImapClient(mock_server.connection_config) as client,
+    ):
+        select_tasks = [
+            create_task(client.select("INBOX")),
+            create_task(client.select("foo")),
+        ]
+        async with continue_triggers_change:
+            await asyncio.wait_for(
+                continue_triggers_change.wait_for(lambda: len(continue_triggers) >= 1),
+                timeout=5,
+            )
+        assert len(continue_triggers) == 1
+        continue_triggers[0].set()
+        # Lambda required because list access must be revaluated each time
+        # pylint: disable=unnecessary-lambda
+        await try_until_success(lambda: continue_triggers[1].set())
+        await asyncio.gather(*select_tasks)
 
 
 @pytest.mark.asyncio
@@ -266,27 +266,29 @@ async def test_executes_different_commands_in_parallel():
             num_commands_received_condition.notify_all()
         await continue_store.wait()
 
-    async with MockImapServer(
-        host="localhost",
-        port=4143,
-        command_handlers={b"FETCH": fetch_handler, b"UID": store_handler},
-    ) as mock_server:
-        async with ImapClient(mock_server.connection_config) as client:
-            await client.select("INBOX")
-            tasks = [
-                create_task(client.fetch(b"1", b"(UID)")),
-                create_task(client.uid_store(123, rb"+FLAGS (\Seen)")),
-            ]
-            async with num_commands_received_condition:
-                await asyncio.wait_for(
-                    num_commands_received_condition.wait_for(
-                        lambda: num_commands_received >= 2
-                    ),
-                    timeout=5,
-                )
-            continue_store.set()
-            continue_fetch.set()
-            await asyncio.gather(*tasks)
+    async with (
+        MockImapServer(
+            host="localhost",
+            port=4143,
+            command_handlers={b"FETCH": fetch_handler, b"UID": store_handler},
+        ) as mock_server,
+        ImapClient(mock_server.connection_config) as client,
+    ):
+        await client.select("INBOX")
+        tasks = [
+            create_task(client.fetch(b"1", b"(UID)")),
+            create_task(client.uid_store(123, rb"+FLAGS (\Seen)")),
+        ]
+        async with num_commands_received_condition:
+            await asyncio.wait_for(
+                num_commands_received_condition.wait_for(
+                    lambda: num_commands_received >= 2
+                ),
+                timeout=5,
+            )
+        continue_store.set()
+        continue_fetch.set()
+        await asyncio.gather(*tasks)
 
 
 @pytest.mark.asyncio
@@ -384,16 +386,18 @@ async def test_command_not_timing_out_if_interresponse_time_stays_below_threshol
         await writer.drain()
         await asyncio.sleep(0.1)
 
-    async with MockImapServer(
-        host="localhost",
-        port=4143,
-        command_handlers={b"SELECT": select_handler},
-    ) as mock_server:
-        async with ImapClient(
+    async with (
+        MockImapServer(
+            host="localhost",
+            port=4143,
+            command_handlers={b"SELECT": select_handler},
+        ) as mock_server,
+        ImapClient(
             mock_server.connection_config,
             timeout_seconds=0.2,
-        ) as client:
-            assert await client.select() == 42
+        ) as client,
+    ):
+        assert await client.select() == 42
 
 
 class MockImapServer:
@@ -401,16 +405,15 @@ class MockImapServer:
         self,
         host: str = "localhost",
         port: int = 4143,
-        command_handlers: Optional[
-            Dict[bytes, Callable[[StreamWriter], Coroutine]]
-        ] = None,
+        command_handlers: dict[bytes, Callable[[StreamWriter], Coroutine]]
+        | None = None,
     ):
         self.host = host
         self.port = port
         self.command_handlers = command_handlers or {}
         self._server = None
         self._write_lock = asyncio.Lock()
-        self._tasks: List[asyncio.Task] = []
+        self._tasks: list[asyncio.Task] = []
         self._log = logger.bind(logger=self.__class__.__name__)
 
     @property

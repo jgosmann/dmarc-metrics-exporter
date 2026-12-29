@@ -1,9 +1,9 @@
 import gzip
 import io
 import os.path
+from collections.abc import Callable, Generator, Mapping
 from email.contentmanager import raw_data_manager
 from email.message import EmailMessage
-from typing import Callable, Generator, Mapping, Union
 from zipfile import ZipFile
 
 import xsdata
@@ -69,7 +69,7 @@ class ReportExtractionError(Exception):
 
 def get_aggregate_report_from_email(
     msg: EmailMessage,
-) -> Generator[Union[dmarc_0_1.Feedback, dmarc_2_0.Feedback], None, None]:
+) -> Generator[dmarc_0_1.Feedback | dmarc_2_0.Feedback, None, None]:
     parser = XmlParser(
         context=XmlContext(), config=ParserConfig(fail_on_unknown_properties=True)
     )
@@ -92,9 +92,7 @@ def get_aggregate_report_from_email(
 
 
 def _map_disposition(
-    disposition: Union[
-        None, dmarc_0_1.DispositionType, dmarc_2_0.ActionDispositionType
-    ],
+    disposition: None | dmarc_0_1.DispositionType | dmarc_2_0.ActionDispositionType,
 ) -> Disposition:
     if disposition is None:
         return Disposition.NONE_VALUE
@@ -109,7 +107,7 @@ def _map_disposition(
 
 
 def convert_to_events(
-    feedback: Union[dmarc_0_1.Feedback, dmarc_2_0.Feedback],
+    feedback: dmarc_0_1.Feedback | dmarc_2_0.Feedback,
 ) -> Generator[DmarcEvent, None, None]:
     for record in feedback.record:
         if record.row is None:

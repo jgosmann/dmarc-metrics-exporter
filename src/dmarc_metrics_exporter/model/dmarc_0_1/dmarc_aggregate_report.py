@@ -1,7 +1,6 @@
 from dataclasses import dataclass, field
 from decimal import Decimal
 from enum import Enum
-from typing import List, Optional
 
 __NAMESPACE__ = "http://dmarc.org/dmarc-xml/0.1"
 
@@ -28,7 +27,7 @@ class DmarcresultType(Enum):
 
 @dataclass
 class DateRangeType:
-    begin: Optional[int] = field(
+    begin: int | None = field(
         default=None,
         metadata={
             "type": "Element",
@@ -36,7 +35,7 @@ class DateRangeType:
             "required": True,
         },
     )
-    end: Optional[int] = field(
+    end: int | None = field(
         default=None,
         metadata={
             "type": "Element",
@@ -54,14 +53,14 @@ class DispositionType(Enum):
 
 @dataclass
 class IdentifierType:
-    envelope_to: Optional[str] = field(
+    envelope_to: str | None = field(
         default=None,
         metadata={
             "type": "Element",
             "namespace": "",
         },
     )
-    envelope_from: Optional[str] = field(
+    envelope_from: str | None = field(
         default=None,
         metadata={
             "type": "Element",
@@ -69,7 +68,7 @@ class IdentifierType:
             "required": True,
         },
     )
-    header_from: Optional[str] = field(
+    header_from: str | None = field(
         default=None,
         metadata={
             "type": "Element",
@@ -108,7 +107,7 @@ class DkimauthResultType:
     class Meta:
         name = "DKIMAuthResultType"
 
-    domain: Optional[str] = field(
+    domain: str | None = field(
         default=None,
         metadata={
             "type": "Element",
@@ -116,14 +115,14 @@ class DkimauthResultType:
             "required": True,
         },
     )
-    selector: Optional[str] = field(
+    selector: str | None = field(
         default=None,
         metadata={
             "type": "Element",
             "namespace": "",
         },
     )
-    result: Optional[DkimresultType] = field(
+    result: DkimresultType | None = field(
         default=None,
         metadata={
             "type": "Element",
@@ -131,7 +130,7 @@ class DkimauthResultType:
             "required": True,
         },
     )
-    human_result: Optional[str] = field(
+    human_result: str | None = field(
         default=None,
         metadata={
             "type": "Element",
@@ -142,7 +141,7 @@ class DkimauthResultType:
 
 @dataclass
 class PolicyOverrideReason:
-    type_value: Optional[PolicyOverrideType] = field(
+    type_value: PolicyOverrideType | None = field(
         default=None,
         metadata={
             "name": "type",
@@ -151,7 +150,7 @@ class PolicyOverrideReason:
             "required": True,
         },
     )
-    comment: Optional[str] = field(
+    comment: str | None = field(
         default=None,
         metadata={
             "type": "Element",
@@ -162,7 +161,7 @@ class PolicyOverrideReason:
 
 @dataclass
 class PolicyPublishedType:
-    domain: Optional[str] = field(
+    domain: str | None = field(
         default=None,
         metadata={
             "type": "Element",
@@ -170,29 +169,21 @@ class PolicyPublishedType:
             "required": True,
         },
     )
-    adkim: Optional[AlignmentType] = field(
+    adkim: AlignmentType | None = field(
         default=None,
         metadata={
             "type": "Element",
             "namespace": "",
         },
     )
-    aspf: Optional[AlignmentType] = field(
+    aspf: AlignmentType | None = field(
         default=None,
         metadata={
             "type": "Element",
             "namespace": "",
         },
     )
-    p: Optional[DispositionType] = field(
-        default=None,
-        metadata={
-            "type": "Element",
-            "namespace": "",
-            "required": True,
-        },
-    )
-    sp: Optional[DispositionType] = field(
+    p: DispositionType | None = field(
         default=None,
         metadata={
             "type": "Element",
@@ -200,7 +191,7 @@ class PolicyPublishedType:
             "required": True,
         },
     )
-    pct: Optional[int] = field(
+    sp: DispositionType | None = field(
         default=None,
         metadata={
             "type": "Element",
@@ -208,7 +199,15 @@ class PolicyPublishedType:
             "required": True,
         },
     )
-    fo: Optional[str] = field(
+    pct: int | None = field(
+        default=None,
+        metadata={
+            "type": "Element",
+            "namespace": "",
+            "required": True,
+        },
+    )
+    fo: str | None = field(
         default=None,
         metadata={
             "type": "Element",
@@ -220,7 +219,7 @@ class PolicyPublishedType:
 
 @dataclass
 class ReportMetadataType:
-    org_name: Optional[str] = field(
+    org_name: str | None = field(
         default=None,
         metadata={
             "type": "Element",
@@ -228,7 +227,7 @@ class ReportMetadataType:
             "required": True,
         },
     )
-    email: Optional[str] = field(
+    email: str | None = field(
         default=None,
         metadata={
             "type": "Element",
@@ -236,22 +235,14 @@ class ReportMetadataType:
             "required": True,
         },
     )
-    extra_contact_info: Optional[str] = field(
+    extra_contact_info: str | None = field(
         default=None,
         metadata={
             "type": "Element",
             "namespace": "",
         },
     )
-    report_id: Optional[str] = field(
-        default=None,
-        metadata={
-            "type": "Element",
-            "namespace": "",
-            "required": True,
-        },
-    )
-    date_range: Optional[DateRangeType] = field(
+    report_id: str | None = field(
         default=None,
         metadata={
             "type": "Element",
@@ -259,7 +250,15 @@ class ReportMetadataType:
             "required": True,
         },
     )
-    error: List[str] = field(
+    date_range: DateRangeType | None = field(
+        default=None,
+        metadata={
+            "type": "Element",
+            "namespace": "",
+            "required": True,
+        },
+    )
+    error: list[str] = field(
         default_factory=list,
         metadata={
             "type": "Element",
@@ -273,7 +272,7 @@ class SpfauthResultType:
     class Meta:
         name = "SPFAuthResultType"
 
-    domain: Optional[str] = field(
+    domain: str | None = field(
         default=None,
         metadata={
             "type": "Element",
@@ -281,7 +280,7 @@ class SpfauthResultType:
             "required": True,
         },
     )
-    scope: Optional[SpfdomainScope] = field(
+    scope: SpfdomainScope | None = field(
         default=None,
         metadata={
             "type": "Element",
@@ -289,7 +288,7 @@ class SpfauthResultType:
             "required": True,
         },
     )
-    result: Optional[SpfresultType] = field(
+    result: SpfresultType | None = field(
         default=None,
         metadata={
             "type": "Element",
@@ -301,14 +300,14 @@ class SpfauthResultType:
 
 @dataclass
 class AuthResultType:
-    dkim: List[DkimauthResultType] = field(
+    dkim: list[DkimauthResultType] = field(
         default_factory=list,
         metadata={
             "type": "Element",
             "namespace": "",
         },
     )
-    spf: List[SpfauthResultType] = field(
+    spf: list[SpfauthResultType] = field(
         default_factory=list,
         metadata={
             "type": "Element",
@@ -320,7 +319,7 @@ class AuthResultType:
 
 @dataclass
 class PolicyEvaluatedType:
-    disposition: Optional[DispositionType] = field(
+    disposition: DispositionType | None = field(
         default=None,
         metadata={
             "type": "Element",
@@ -328,7 +327,7 @@ class PolicyEvaluatedType:
             "required": True,
         },
     )
-    dkim: Optional[DmarcresultType] = field(
+    dkim: DmarcresultType | None = field(
         default=None,
         metadata={
             "type": "Element",
@@ -336,7 +335,7 @@ class PolicyEvaluatedType:
             "required": True,
         },
     )
-    spf: Optional[DmarcresultType] = field(
+    spf: DmarcresultType | None = field(
         default=None,
         metadata={
             "type": "Element",
@@ -344,7 +343,7 @@ class PolicyEvaluatedType:
             "required": True,
         },
     )
-    reason: List[PolicyOverrideReason] = field(
+    reason: list[PolicyOverrideReason] = field(
         default_factory=list,
         metadata={
             "type": "Element",
@@ -355,7 +354,7 @@ class PolicyEvaluatedType:
 
 @dataclass
 class RowType:
-    source_ip: Optional[str] = field(
+    source_ip: str | None = field(
         default=None,
         metadata={
             "type": "Element",
@@ -364,7 +363,7 @@ class RowType:
             "pattern": r"((1?[0-9]?[0-9]|2[0-4][0-9]|25[0-5]).){3}                 (1?[0-9]?[0-9]|2[0-4][0-9]|25[0-5])|                 ([A-Fa-f0-9]{1,4}:){7}[A-Fa-f0-9]{1,4}",
         },
     )
-    count: Optional[int] = field(
+    count: int | None = field(
         default=None,
         metadata={
             "type": "Element",
@@ -372,7 +371,7 @@ class RowType:
             "required": True,
         },
     )
-    policy_evaluated: Optional[PolicyEvaluatedType] = field(
+    policy_evaluated: PolicyEvaluatedType | None = field(
         default=None,
         metadata={
             "type": "Element",
@@ -384,7 +383,7 @@ class RowType:
 
 @dataclass
 class RecordType:
-    row: Optional[RowType] = field(
+    row: RowType | None = field(
         default=None,
         metadata={
             "type": "Element",
@@ -392,7 +391,7 @@ class RecordType:
             "required": True,
         },
     )
-    identifiers: Optional[IdentifierType] = field(
+    identifiers: IdentifierType | None = field(
         default=None,
         metadata={
             "type": "Element",
@@ -400,7 +399,7 @@ class RecordType:
             "required": True,
         },
     )
-    auth_results: Optional[AuthResultType] = field(
+    auth_results: AuthResultType | None = field(
         default=None,
         metadata={
             "type": "Element",
@@ -416,7 +415,7 @@ class Feedback:
         name = "feedback"
         namespace = "http://dmarc.org/dmarc-xml/0.1"
 
-    version: Optional[Decimal] = field(
+    version: Decimal | None = field(
         default=None,
         metadata={
             "type": "Element",
@@ -424,7 +423,7 @@ class Feedback:
             "required": True,
         },
     )
-    report_metadata: Optional[ReportMetadataType] = field(
+    report_metadata: ReportMetadataType | None = field(
         default=None,
         metadata={
             "type": "Element",
@@ -432,7 +431,7 @@ class Feedback:
             "required": True,
         },
     )
-    policy_published: Optional[PolicyPublishedType] = field(
+    policy_published: PolicyPublishedType | None = field(
         default=None,
         metadata={
             "type": "Element",
@@ -440,7 +439,7 @@ class Feedback:
             "required": True,
         },
     )
-    record: List[RecordType] = field(
+    record: list[RecordType] = field(
         default_factory=list,
         metadata={
             "type": "Element",

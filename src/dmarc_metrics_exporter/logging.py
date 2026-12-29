@@ -1,6 +1,6 @@
 import logging
 import logging.config
-from typing import Any, Dict, Union, cast
+from typing import Any, cast
 
 import structlog
 
@@ -42,7 +42,7 @@ def configure_logging(overrides: dict, *, debug: bool):
         structlog.processors.JSONRenderer(),
     ]
 
-    logging_config: Dict[str, Any] = {
+    logging_config: dict[str, Any] = {
         "handlers": {
             "default": {
                 "class": "logging.StreamHandler",
@@ -86,7 +86,7 @@ def configure_logging(overrides: dict, *, debug: bool):
     logging.config.dictConfig(logging_config)
 
 
-def parse_log_level(level: Union[str, int]) -> int:
+def parse_log_level(level: str | int) -> int:
     if isinstance(level, str):
         level = level.lower()
         if level == "debug":

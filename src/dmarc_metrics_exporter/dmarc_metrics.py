@@ -1,6 +1,5 @@
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field
-from typing import Dict, Iterator, Optional
 
 from dmarc_metrics_exporter.dmarc_event import (
     Disposition,
@@ -13,7 +12,7 @@ from dmarc_metrics_exporter.dmarc_event import (
 @dataclass
 class DmarcMetrics:
     total_count: int = 0
-    disposition_counts: Dict[Disposition, int] = field(default_factory=dict)
+    disposition_counts: dict[Disposition, int] = field(default_factory=dict)
     dmarc_compliant_count: int = 0
     dkim_pass_count: int = 0
     spf_pass_count: int = 0
@@ -39,13 +38,13 @@ class DmarcMetrics:
 
 @dataclass(frozen=True)
 class InvalidMeta:
-    from_email: Optional[str]
+    from_email: str | None
 
 
 @dataclass
 class DmarcMetricsCollection(Mapping):
-    metrics: Dict[Meta, DmarcMetrics] = field(default_factory=dict)
-    invalid_reports: Dict[InvalidMeta, int] = field(default_factory=dict)
+    metrics: dict[Meta, DmarcMetrics] = field(default_factory=dict)
+    invalid_reports: dict[InvalidMeta, int] = field(default_factory=dict)
 
     def __getitem__(self, key: Meta) -> DmarcMetrics:
         return self.metrics[key]
