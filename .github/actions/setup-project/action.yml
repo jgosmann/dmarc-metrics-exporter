@@ -1,14 +1,12 @@
 name: Setup project
-description: Setup project with poetry
+description: Setup project with uv
 runs:
   using: composite
   steps:
-    - name: Install poetry
-      run: pip install poetry
+    - name: Install uv
+      run: pip install uv
       shell: bash
 
     - name: Install dependencies
-      run: poetry install
+      run: uv sync
       shell: bash
-      env:
-        POETRY_VIRTUALENVS_IN_PROJECT: true

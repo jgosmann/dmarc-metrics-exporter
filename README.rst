@@ -341,7 +341,7 @@ Prerequisites
 
 * `Python <https://www.python.org/>`_
 * `pre-commit <https://pre-commit.com/>`_
-* `Poetry <https://python-poetry.org/>`_
+* `uv <https://docs.astral.sh/uv/>`_
 * `Docker <https://www.docker.com/>`_
 
 Setup development environment
@@ -350,7 +350,7 @@ Setup development environment
 .. code-block:: bash
 
     pre-commit install
-    poetry install
+    uv sync
 
 
 Run tests
@@ -359,4 +359,4 @@ Run tests
 .. code-block:: bash
 
     docker-compose up -d
-    poetry run pytest
+    uv run pytest

@@ -13,11 +13,11 @@ jobs:
       matrix:
         check:
           - name: Check code-formatting
-            run: poetry run ruff format --check .
+            run: uv run ruff format --check .
           - name: Lint
-            run: poetry run ruff check
+            run: uv run ruff check
           - name: Check static typing
-            run: poetry run mypy dmarc_metrics_exporter
+            run: uv run mypy src
     steps:
       - uses: actions/checkout@v6
       - run: git fetch --no-tags --prune --depth=1 origin
@@ -71,7 +71,7 @@ jobs:
       - name: Start required services (Greenmail)
         run: docker compose up -d
       - name: Test and measure coverage with pytest
-        run: poetry run pytest --verbose --cov=dmarc_metrics_exporter --cov-report=xml
+        run: uv run pytest --verbose --cov=dmarc_metrics_exporter --cov-report=xml
       - uses: codecov/codecov-action@v6
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
@@ -99,10 +99,12 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-py3.13-venv-
       - uses: ./.github/actions/setup-project
+      - name: Build
+        run: uv build
       - name: Publish to PyPI
-        run: poetry publish --build
+        run: uv publish
         env:
-          POETRY_PYPI_TOKEN_PYPI: ${{ secrets.PYPI_TOKEN }}
+          UV_PUBLISH_TOKEN: ${{ secrets.PYPI_TOKEN }}
       - name: Wait for release to become available
         run: sleep 10
 
