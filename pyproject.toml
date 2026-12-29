@@ -30,10 +30,10 @@ classifiers = [
 ]
 dependencies = [
     "bite-parser>=0.2.4,<0.3",
-    "prometheus_client>=0.25.0,<0.26",
+    "prometheus-client>=0.25.0,<0.28",
     "pydantic>=2.13.2,<3",
     "structlog>=24.1.0",
-    "uvicorn[standard]>=0.46.0,<0.47",
+    "uvicorn[standard]>=0.46.0,<0.59",
     "xsdata>=23.7",
 ]
 

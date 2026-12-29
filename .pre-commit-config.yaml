@@ -20,4 +20,4 @@ repos:
   rev: v1.12.0
   hooks:
   - id: mypy
-    additional_dependencies: ["types-requests==2.32.0.20240914"]
+    additional_dependencies: ["types-requests==2.33.0.20261030"]
