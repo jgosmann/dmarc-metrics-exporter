@@ -9,6 +9,11 @@ and this project adheres to `Semantic Versioning <https://semver.org/spec/v2.0.0
 [1.3.2] - 2026-12-29
 --------------------
 
+Added
+^^^^^
+
+* Declare official support for Python 3.15.
+
 Changed
 ^^^^^^^
 
