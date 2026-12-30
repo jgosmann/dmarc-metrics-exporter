@@ -1,3 +1,6 @@
+from dataclasses import replace
+from ipaddress import ip_network
+
 import pytest
 
 from dmarc_metrics_exporter.deserialization import (
@@ -58,6 +61,23 @@ def test_returns_err_if_no_report_can_be_extracted():
     with pytest.raises(ReportExtractionError) as err:
         list(get_aggregate_report_from_email(msg))
     assert err.value.msg is msg
+
+
+@pytest.mark.parametrize("sample", [SAMPLE_DATACLASS_0_1, SAMPLE_DATACLASS_2_0])
+def test_filter_individual_records_by_source_ip(sample):
+    record = sample.record[0]
+    report = replace(
+        sample,
+        record=[
+            replace(record, row=replace(record.row, source_ip=ip, count=count))
+            for count, ip in enumerate(
+                [None, "invalid", "192.0.3.1", "192.0.2.42", "2001:db8::1"], start=1
+            )
+        ],
+    )
+    networks = [ip_network("192.0.2.0/24"), ip_network("2001:db8::/32")]
+    assert [e.count for e in convert_to_events(report, networks)] == [4, 5]
+    assert [e.count for e in convert_to_events(report)] == [1, 2, 3, 4, 5]
 
 
 def test_convert_to_events():

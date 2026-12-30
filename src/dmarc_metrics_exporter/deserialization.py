@@ -1,9 +1,10 @@
 import gzip
 import io
 import os.path
-from collections.abc import Callable, Generator, Mapping
+from collections.abc import Callable, Generator, Mapping, Sequence
 from email.contentmanager import raw_data_manager
 from email.message import EmailMessage
+from ipaddress import IPv4Network, IPv6Network, ip_address
 from zipfile import ZipFile
 
 import xsdata
@@ -108,10 +109,19 @@ def _map_disposition(
 
 def convert_to_events(
     feedback: dmarc_0_1.Feedback | dmarc_2_0.Feedback,
+    source_ip_networks: Sequence[IPv4Network | IPv6Network] | None = None,
 ) -> Generator[DmarcEvent, None, None]:
     for record in feedback.record:
         if record.row is None:
             continue
+
+        if source_ip_networks is not None:
+            try:
+                source_ip = ip_address(record.row.source_ip or "")
+            except ValueError:
+                continue
+            if not any(source_ip in network for network in source_ip_networks):
+                continue
 
         if feedback.report_metadata:
             reporter = feedback.report_metadata.org_name or ""

@@ -118,6 +118,11 @@ The following configuration options are available:
   Directory to persist data in that has to persisted between restarts.
 * ``poll_interval_seconds`` (number, default ``60``): How often to poll the IMAP server in seconds.
 * ``deduplication_max_seconds`` (number, default ``604800`` which is 7 days): How long individual report IDs will be remembered to avoid counting double delivered reports twice.
+* ``source_ip_networks`` (optional array of strings): Count only records whose
+  source IP belongs to one of the listed IPv4 or IPv6 networks, for example
+  ``["192.0.2.0/24", "2001:db8::/32"]``. Omit this option to count all records.
+  An empty list matches no records. When filtering is enabled, records with
+  missing or invalid source IPs are skipped. Existing counters are preserved.
 * ``logging`` (object, default ``{}``): Logging configuration, see the "Logging configuration" section below.
 
 Logging configuration
